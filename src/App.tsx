@@ -46,27 +46,44 @@ export default function App() {
 
   return (
     <div className="h-screen flex flex-col bg-zinc-950 text-white">
-      <header className="border-b border-zinc-800 px-4 py-2 flex items-center gap-4">
-        <div className="flex items-baseline gap-2">
-          <h1 className="font-display text-3xl tracking-wider" style={{ color: `#${theme.primary}` }}>ORIENT</h1>
-          <h1 className="font-display text-3xl tracking-wider">STUDIO</h1>
-        </div>
-        <div className="ml-4 flex gap-1">
-          <TabBtn active={tab === 'cover'} onClick={() => setTab('cover')}>COVER</TabBtn>
-          <TabBtn active={tab === 'songs'} onClick={() => setTab('songs')}>SETLIST</TabBtn>
-        </div>
-        <div className="ml-auto flex items-center gap-3">
-          <ThemePicker value={sheet.theme}
-            onChange={(t) => setSheet({ ...sheet, theme: t })} />
-          <button className="btn" onClick={handleReset}>RESET</button>
-          <button
-            className="btn-primary"
-            style={{ background: `#${theme.primary}` }}
-            onClick={handleExport}
-            disabled={busy}
-          >
-            {busy ? '書き出し中…' : 'EXPORT PPTX'}
-          </button>
+      <header className="relative border-b border-zinc-800 px-6 pt-3 pb-2">
+        <div className="absolute left-0 right-0 bottom-0 h-px" style={{ background: `#${theme.primary}` }} />
+        <div className="flex items-end gap-6">
+          <div className="flex items-baseline gap-[14px] leading-none">
+            <h1
+              className="font-display tracking-[0.04em]"
+              style={{ color: `#${theme.primary}`, fontSize: '68px', lineHeight: 0.9, fontWeight: 700 }}
+            >
+              ORIENT
+            </h1>
+            <h1
+              className="font-display tracking-[0.04em]"
+              style={{ fontSize: '68px', lineHeight: 0.9, fontWeight: 700 }}
+            >
+              STUDIO
+            </h1>
+            <div className="font-mono text-[10px] text-zinc-500 self-end pb-2">
+              v1.0 · PHASE 1
+            </div>
+          </div>
+          <div className="ml-2 flex gap-1 pb-2">
+            <TabBtn active={tab === 'cover'} onClick={() => setTab('cover')}>COVER</TabBtn>
+            <TabBtn active={tab === 'songs'} onClick={() => setTab('songs')}>SETLIST</TabBtn>
+          </div>
+          <div className="ml-auto flex items-center gap-3 pb-2">
+            <ThemePicker value={sheet.theme}
+              onChange={(t) => setSheet({ ...sheet, theme: t })} />
+            <div className="w-px h-6 bg-zinc-800" />
+            <button className="btn" onClick={handleReset}>RESET</button>
+            <button
+              className="btn-primary"
+              style={{ background: `#${theme.primary}` }}
+              onClick={handleExport}
+              disabled={busy}
+            >
+              {busy ? '書き出し中…' : '▸ EXPORT PPTX'}
+            </button>
+          </div>
         </div>
       </header>
 
