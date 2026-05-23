@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: #09090b;
+  color: #fafafa;
+  font-family: 'Noto Sans JP', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+
+@layer components {
+  .input {
+    @apply w-full bg-zinc-900 border border-zinc-700 px-2 py-1.5 text-sm text-white;
+    @apply focus:border-white outline-none;
+  }
+  .input-sm {
+    @apply w-full bg-zinc-900 border border-zinc-700 px-2 py-1 text-xs text-white;
+    @apply focus:border-white outline-none;
+  }
+  textarea.input {
+    @apply font-body resize-y;
+  }
+  .btn {
+    @apply px-3 py-1 border border-zinc-700 font-mono text-xs hover:border-white;
+  }
+  .btn-primary {
+    @apply px-4 py-1.5 font-mono text-xs font-bold text-black;
+  }
+  .btn-xs {
+    @apply px-2 py-0.5 border border-zinc-700 font-mono text-[10px] hover:border-white text-zinc-300;
+  }
+  .btn-xs-danger {
+    @apply px-2 py-0.5 border border-red-900 font-mono text-[10px] hover:border-red-400 text-red-400;
+  }
+}
