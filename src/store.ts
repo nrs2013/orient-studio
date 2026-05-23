@@ -1,7 +1,8 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import type { OrientSheet, Row, Chapter, Show, ThemeId } from './types'
+import type { OrientSheet, Row, Chapter, Show, ThemeId, Settings } from './types'
 
 const LS_KEY = 'orient-studio.sheet.v1'
+const LS_SETTINGS = 'orient-studio.settings.v1'
 const IDB_NAME = 'orient-studio'
 const IDB_VERSION = 1
 const IDB_STORE = 'images'
@@ -24,6 +25,12 @@ function getDB() {
 export async function putImage(id: string, blob: Blob): Promise<void> {
   const db = await getDB()
   await db.put(IDB_STORE, blob, id)
+}
+
+export async function putImageFromDataURL(id: string, dataUrl: string): Promise<void> {
+  const res = await fetch(dataUrl)
+  const blob = await res.blob()
+  await putImage(id, blob)
 }
 
 export async function getImage(id: string): Promise<Blob | undefined> {
@@ -54,15 +61,53 @@ export function blobToDataURL(blob: Blob): Promise<string> {
 export function loadSheet(): OrientSheet {
   try {
     const raw = localStorage.getItem(LS_KEY)
-    if (raw) return JSON.parse(raw) as OrientSheet
+    if (raw) return migrateSheet(JSON.parse(raw))
   } catch {
     // ignore
   }
   return makeEmptySheet()
 }
 
+function migrateSheet(s: any): OrientSheet {
+  const base = makeEmptySheet()
+  const out: OrientSheet = {
+    theme: s.theme ?? base.theme,
+    cover: s.cover ?? base.cover,
+    story: s.story ?? base.story,
+    chapters: s.chapters ?? base.chapters,
+    rows: (s.rows ?? base.rows).map((r: any) => ({
+      id: r.id, kind: r.kind, index: r.index, title: r.title,
+      etc: r.etc ?? '', contents: r.contents ?? '', staging: r.staging ?? '',
+      refs: r.refs ?? [], imageIds: r.imageIds ?? [],
+      chapterId: r.chapterId ?? null,
+      sceneId: r.sceneId ?? null,
+      vjAssignments: r.vjAssignments ?? {},
+    })),
+    scenes: s.scenes ?? [],
+    updatedAt: s.updatedAt ?? Date.now(),
+  }
+  return out
+}
+
 export function saveSheet(sheet: OrientSheet): void {
   localStorage.setItem(LS_KEY, JSON.stringify({ ...sheet, updatedAt: Date.now() }))
+}
+
+export function loadSettings(): Settings {
+  try {
+    const raw = localStorage.getItem(LS_SETTINGS)
+    if (raw) {
+      const s = JSON.parse(raw)
+      return { geminiApiKey: s.geminiApiKey ?? '' }
+    }
+  } catch {
+    // ignore
+  }
+  return { geminiApiKey: '' }
+}
+
+export function saveSettings(s: Settings): void {
+  localStorage.setItem(LS_SETTINGS, JSON.stringify(s))
 }
 
 export function makeId(): string {
@@ -93,6 +138,8 @@ export function makeEmptySheet(): OrientSheet {
     refs: [],
     imageIds: [],
     chapterId: chapter1.id,
+    sceneId: null,
+    vjAssignments: {},
   }
   return {
     theme: 'INFERNO',
@@ -105,6 +152,7 @@ export function makeEmptySheet(): OrientSheet {
     story: { ja: '', en: '' },
     chapters: [chapter1],
     rows: [sampleRow],
+    scenes: [],
     updatedAt: Date.now(),
   }
 }

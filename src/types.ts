@@ -45,6 +45,46 @@ export interface Row {
   refs: string[]
   imageIds: string[]
   chapterId: string | null
+  sceneId: string | null
+  vjAssignments: Record<string, string>
+}
+
+export interface Pt {
+  x: number
+  y: number
+}
+
+export interface LedZone {
+  id: string
+  name: string
+  points: [Pt, Pt, Pt, Pt]
+}
+
+export type LayerKind = 'prop' | 'light' | 'sfx'
+
+export interface SceneLayer {
+  id: string
+  kind: LayerKind
+  name: string
+  imageId: string
+  cx: number
+  cy: number
+  w: number
+  h: number
+  rotation: number
+  opacity: number
+}
+
+export interface StageScene {
+  id: string
+  name: string
+  bgImageId: string
+  ledZones: LedZone[]
+  layers: SceneLayer[]
+}
+
+export interface Settings {
+  geminiApiKey: string
 }
 
 export interface OrientSheet {
@@ -53,5 +93,6 @@ export interface OrientSheet {
   story: Story
   chapters: Chapter[]
   rows: Row[]
+  scenes: StageScene[]
   updatedAt: number
 }

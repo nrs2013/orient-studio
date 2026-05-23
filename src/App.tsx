@@ -3,18 +3,21 @@ import { CoverEditor } from './components/CoverEditor'
 import { RowList } from './components/RowList'
 import { RowEditor } from './components/RowEditor'
 import { ThemePicker } from './components/ThemePicker'
+import { StageTab } from './components/StageTab'
+import { SettingsModal } from './components/SettingsModal'
 import { loadSheet, saveSheet } from './store'
 import { buildPptx, buildPptxBase64 } from './pptx/builder'
 import { THEMES } from './themes'
 import type { OrientSheet } from './types'
 
-type Tab = 'cover' | 'songs'
+type Tab = 'cover' | 'songs' | 'stage'
 
 export default function App() {
   const [sheet, setSheet] = useState<OrientSheet>(() => loadSheet())
   const [tab, setTab] = useState<Tab>('songs')
   const [selectedId, setSelectedId] = useState<string | null>(sheet.rows[0]?.id ?? null)
   const [busy, setBusy] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   useEffect(() => { saveSheet(sheet) }, [sheet])
   useEffect(() => {
@@ -63,17 +66,19 @@ export default function App() {
               STUDIO
             </h1>
             <div className="font-mono text-[10px] text-zinc-500 self-end pb-2">
-              v1.0 · PHASE 1
+              v1.1 · PHASE 2a
             </div>
           </div>
           <div className="ml-2 flex gap-1 pb-2">
             <TabBtn active={tab === 'cover'} onClick={() => setTab('cover')}>COVER</TabBtn>
             <TabBtn active={tab === 'songs'} onClick={() => setTab('songs')}>SETLIST</TabBtn>
+            <TabBtn active={tab === 'stage'} onClick={() => setTab('stage')}>STAGE</TabBtn>
           </div>
           <div className="ml-auto flex items-center gap-3 pb-2">
             <ThemePicker value={sheet.theme}
               onChange={(t) => setSheet({ ...sheet, theme: t })} />
             <div className="w-px h-6 bg-zinc-800" />
+            <button className="btn" onClick={() => setSettingsOpen(true)} title="API キー設定">⚙</button>
             <button className="btn" onClick={handleReset}>RESET</button>
             <button
               className="btn-primary"
@@ -124,10 +129,16 @@ export default function App() {
         </div>
       )}
 
+      {tab === 'stage' && (
+        <StageTab sheet={sheet} onChange={setSheet} />
+      )}
+
       <footer className="border-t border-zinc-800 px-4 py-1 text-xs font-mono text-zinc-500 flex justify-between">
-        <span>ORIENT STUDIO · {sheet.rows.length} rows · {sheet.chapters.length} chapters</span>
+        <span>ORIENT STUDIO · {sheet.rows.length} rows · {sheet.chapters.length} chapters · {sheet.scenes.length} scenes</span>
         <span>theme: {sheet.theme}</span>
       </footer>
+
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   )
 }
