@@ -29,6 +29,7 @@ export function RowList({
       title: kind === 'song' ? '新規曲' : kind.toUpperCase(),
       etc: '', contents: '', staging: '',
       refs: [], imageIds: [], chapterId: lastChapterId,
+      sceneId: null, vjAssignments: {},
     }
     onChange([...rows, newRow])
     onSelect(newRow.id)
